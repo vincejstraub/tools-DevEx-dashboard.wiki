@@ -52,3 +52,8 @@ Note that `process.py` is a custom script written specifically for DevEx hence i
 | `preprocess_data()`  | Load and impute missing merged trajectory.                   |
 | `postprocess_data()` | Compute metrics and implement outlier detection.             |
 
+# libratools modules
+
+The package functions are conveniently documented at the package website: https://vincejstraub.github.io/tools-libratools/.
+
+
