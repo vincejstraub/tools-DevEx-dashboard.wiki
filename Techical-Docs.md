@@ -52,8 +52,57 @@ Note that `process.py` is a custom script written specifically for DevEx hence i
 | `preprocess_data()`  | Load and impute missing merged trajectory.                   |
 | `postprocess_data()` | Compute metrics and implement outlier detection.             |
 
+
+## How to use DevExDashboard 
+
+DevExDashboard relies on a single file `app.py`, which contains a list of simple python functions to load and visualize data, create interactive widgets, and generate outputs. It is built using [Streamlit](https://streamlit.io/), an open-source Python library that makes it easy to create and share custom web apps.
+
+The dashboard itself has four main sections; a small panel entitled Notifications, which displays informational messages. A section entitled Treatment allocation, which contains table with metrics to aid in treatment allocation. A section entitled Error Diagnosis, which contains two tables with metrics to aid in diagnosing errors. And an Individual monitoring section, which visualizes each trajectory including key metrics. When loading the dashboard, the user is presented with instructions for how to use the dashboard hence these are omitted here.
+
+For an overview of the functions implemented in `app.py`, which show the structure of how the app is built, see the table in the below section **DevExDashboard functions**.
+
+See [here](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Docs/how-to-load-DevExDashboard.mp4) for a video demo of how to load the dashboard, and [here](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Docs/how-to-use-DevExDashboard.mp4) for how to use the dashboard.
+
+## Choosing Default Parameter Settings for libratools, `process.py` and DevExDashboard
+
+libratools and DevExDashboard rely on a number of parameters that can be changed in configuration files. This also holds for `process.py` which, as already mentioned, depends on variables like DATA_DIR to run. 
+
+libratools only has one configuration file `config.ini`, located in [libratools/](libratools/). It only contains two variables `BIOTRACKER_COLS` and `LIBRATOOLS_COLS`, which list the column names currently used for CSV files by BioTracker and libratools in the context of DevEx. These variables should not need to be changed unless major changes are made to the libratools library or different default parameter settings are used when generating CSV files with BioTracker.
+
+If using the `process.py` script, there are two configuration files, `config.ini` and `camera_ids.yaml`, both located in the [Processing/](https://github.com/vincejstraub/developing-exploration-behavior/tree/master/Processing) folder. The former contains file names, file paths, default parameters for data processing, default settings used in loopbio, and default file extensions. The most important variable that needs to be configured is `DATA_DIR`, which determines where the script should access BioTracker-generated CSV files from. The other variables that may need to be changed are located under the section `[DEFAULTS]`. These include `MISSING_VAL_METHOD`, which determines how missing data-points are handled. `MAX_MISSING_VAL_PER`, which determines what percentage of data-points can be missing data-points for a track to still be considered usable or otherwise labelled as corrupt. `MAX_STEP_THRESH`, which determines the maximum step length currently used in the context of DevEx to detect outlying data-points. `SKIP_INITIAL`, which determines for how many seconds systematic errors are expected to occur in tracking at the very start of BioTracker-generated CSV files. All parameters stored in `[DEFAULTS]` should only be changed in the context of DevEx if a substantially different experimental set-up is used. Similarly, all variables located in the section `[LOOPBIO]` should be self-explanatory and should only be changed if different motif camera settings are used.
+
+DevExDashboard has one configuration file `config.yaml`, located in [DevExDashboard](https://github.com/vincejstraub/developing-exploration-behavior/tree/master/Processing/DevExDashboard). It contains file names, directory paths, default further settings, and variables like `LIBRATOOLS_COLS`. In general, the only variables that need to be configured after installing the dashboard are `DATA_DIR` an `DASHBOARD_OUTPUTS_DIR`, which determine from where the dashboard should access CSV files from disk and where to save any outputs, i.e. treatment allocation metrics. The other variables should not need to be changed unless major changes are made to the libratools library, the dashboard itself or different default parameter settings are used when generating CSV files with BioTracker.
+
+**N. B.** When changing any path files in any configuration files, it is important that you use the forward-slash character (/) instead of a backward-slash. Similarly, if you are using `process.py` and only wish to process tracks for a certain list of cameras, you will need to edit `camera_ids.yaml` by commenting out the cameras you don't want to be processed. To do this add the hash symbol (#) before the camera, it's number, ID, colour, and group (see the [repo-install-instructions](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Docs/repo-install-instructions.md) for an example).
+
 # libratools modules
 
-The package functions are conveniently documented at the package website: https://vincejstraub.github.io/tools-libratools/.
 
+| All modules                                                  |                                                              |
+| :----------------------------------------------------------- | ------------------------------------------------------------ |
+| [`lbt_datasets()`](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Processing/libratools/libratools/lbt_datasets.py) | Includes utilities to load, manipulate and save trajectory datasets. |
+| [`lbt_experiment()`](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Processing/libratools/libratools/lbt_experiment.py) | Contains functions related to various experimental procedures, such as defining and assigning a treatment value. |
+| [`lbt_impute()`](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Processing/libratools/libratools/lbt_impute.py) | Includes methods for detecting and imputing missing values.  |
+| [`lbt_inspect()`](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Processing/libratools/libratools/lbt_inspect.py) | Includes functions for inspecting a trajectory dataset.      |
+| [`lbt_metrics()`](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Processing/libratools/libratools/lbt_metrics.py) | Includes performance metrics, pairwise metrics and distance computations to summarize a dataset. |
+| [`lbt_outlier_detection()`](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Processing/libratools/libratools/lbt_outlier_detection.py) | Includes methods for detecting point and subsequence outliers. |
+| [`lbt_utils()`](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/Processing/libratools/libratools/lbt_utils.py) | Includes various utilities and private functions.            |
+
+
+# DevExDashboard functions
+
+| all functions                          |                                                              |
+| :------------------------------------- | ------------------------------------------------------------ |
+| `main()`                               | Load pages.                                                  |
+| `configure_homepage_display()`         | Configure homepage main display.                             |
+| `configure_homepage_sidebar()`         | Configure primary sidebar options.                           |
+| `configure_homepage_sidebar_further()` | Configure further settings sidebar for homepage.             |
+| `configure_table()`                    | Stylize and display data and text for section one.           |
+| `tabulate_metadata_table()`            | Compute treatment times, describe metadata, and tabulate results. |
+| `describe_metadata()`                  | Return pandas.DataFrame of metadata.                         |
+| `load_data()`                          | Check whether to load data via path argument or directly.    |
+| `load_sample_data()`                   | Load sample trajectories.                                    |
+| `raise_error()`                        | Format page and load text.                                   |
+| `visualize_trajectory()`               | Visualize a trajectory as a scatter plot.                    |
+| `visualize_subplots()`                 | Visualize each step length, activity rate per time interval, and distribution of turning angles. |
 
