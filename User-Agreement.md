@@ -1,0 +1,3 @@
+The repository is licensed under a [GNU General Public License v3.0](https://github.com/vincejstraub/developing-exploration-behavior/blob/master/LICENSE.txt). 
+
+By downloading the repository you agree with the following points: All code is provided without any warranty or conditions of any kind. We assume no responsibility for errors or omissions in the results and interpretations following from application of any of the code. 
